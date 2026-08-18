@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Expense Dashboard</h1>
+    <p class="page-subtitle">Overview of your spending habits and financial metrics</p>
+  </div>
+  <div>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">
+      + Add New Expense
+    </a>
+  </div>
+</div>
+
+<!-- 4 Analytical Stat Cards -->
+<div class="stats-grid">
+  <!-- Stat Card 1: Total Spent -->
+  <div class="stat-card">
+    <div class="stat-icon total">
+      ₹
+    </div>
+    <div class="stat-info">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value">₹{{ "%.2f"|format(total_amount) }}</div>
+    </div>
+  </div>
+
+  <!-- Stat Card 2: Current Month -->
+  <div class="stat-card">
+    <div class="stat-icon month">
+      📅
+    </div>
+    <div class="stat-info">
+      <div class="stat-label">{{ current_month_name }}</div>
+      <div class="stat-value">₹{{ "%.2f"|format(month_total) }}</div>
+    </div>
+  </div>
+
+  <!-- Stat Card 3: Total Transactions -->
+  <div class="stat-card">
+    <div class="stat-icon count">
+      📝
+    </div>
+    <div class="stat-info">
+      <div class="stat-label">Total Transactions</div>
+      <div class="stat-value">{{ total_count }}</div>
+    </div>
+  </div>
+
+  <!-- Stat Card 4: Categories Used -->
+  <div class="stat-card">
+    <div class="stat-icon category">
+      📊
+    </div>
+    <div class="stat-info">
+      <div class="stat-label">Active Categories</div>
+      <div class="stat-value">{{ categories_used }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  <!-- Recent Expenses Table (Left Panel) -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Expenses</h2>
+      <a href="{{ url_for('view_expenses') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+
+    {% if recent_expenses %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in recent_expenses %}
+          <tr>
+            <td>{{ expense.date }}</td>
+            <td><strong>{{ expense.description }}</strong></td>
+            <td>
+              <span class="badge badge-{{ expense.category|lower }}">
+                {{ expense.category }}
+              </span>
+            </td>
+            <td class="amount-text">₹{{ "%.2f"|format(expense.amount) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">💸</div>
+      <h3>No expenses recorded yet</h3>
+      <p>Start tracking your expenses by clicking below.</p>
+      <br>
+      <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-sm">+ Add Expense</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Category Breakdown Summary (Right Panel) -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Top Spending Categories</h2>
+      <a href="{{ url_for('category_summary') }}" class="btn btn-secondary btn-sm">Detailed Summary</a>
+    </div>
+
+    {% if category_summary %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Transactions</th>
+            <th>Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in category_summary %}
+          <tr>
+            <td>
+              <span class="badge badge-{{ item.category|lower }}">
+                {{ item.category }}
+              </span>
+            </td>
+            <td>{{ item.count }} expense{% if item.count > 1 %}s{% endif %}</td>
+            <td class="amount-text">₹{{ "%.2f"|format(item.total) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">📈</div>
+      <h3>No category data</h3>
+      <p>Category summary will appear here once expenses are added.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

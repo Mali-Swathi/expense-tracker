@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}All Expenses - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">All Expenses</h1>
+    <p class="page-subtitle">View, search, filter, edit, and manage your complete expense log</p>
+  </div>
+  <div>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">
+      + Add New Expense
+    </a>
+  </div>
+</div>
+
+<!-- Search & Filter Toolbar -->
+<form method="GET" action="{{ url_for('view_expenses') }}" class="toolbar">
+  
+  <!-- Search Box -->
+  <div class="search-box">
+    <input 
+      type="text" 
+      name="search" 
+      class="form-control" 
+      placeholder="🔍 Search by expense name or notes..." 
+      value="{{ search_query }}"
+    >
+  </div>
+
+  <div class="filter-box">
+    <!-- Category Filter -->
+    <select name="category" class="form-select" style="width: auto;">
+      <option value="All" {% if selected_category == 'All' or not selected_category %}selected{% endif %}>All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+
+    <!-- Sort By -->
+    <select name="sort" class="form-select" style="width: auto;">
+      <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Sort: Newest First</option>
+      <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Sort: Oldest First</option>
+      <option value="highest" {% if sort_by == 'highest' %}selected{% endif %}>Sort: Highest Amount</option>
+      <option value="lowest" {% if sort_by == 'lowest' %}selected{% endif %}>Sort: Lowest Amount</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    {% if search_query or (selected_category and selected_category != 'All') or sort_by != 'newest' %}
+    <a href="{{ url_for('view_expenses') }}" class="btn btn-secondary btn-sm">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Expenses Table Card -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">
+      Expense Log 
+      {% if expenses %}
+        <span style="font-size:0.9rem; color:var(--slate-muted); font-weight:normal;">({{ expenses|length }} item{% if expenses|length > 1 %}s{% endif %})</span>
+      {% endif %}
+    </h2>
+    <div style="font-weight:700; color:var(--primary); font-size:1.1rem;">
+      Filtered Total: ₹{{ "%.2f"|format(total_filtered_amount) }}
+    </div>
+  </div>
+
+  {% if expenses %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Notes</th>
+          <th style="text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for expense in expenses %}
+        <tr>
+          <td>#{{ expense.id }}</td>
+          <td><strong>{{ expense.description }}</strong></td>
+          <td>
+            <span class="badge badge-{{ expense.category|lower }}">
+              {{ expense.category }}
+            </span>
+          </td>
+          <td class="amount-text">₹{{ "%.2f"|format(expense.amount) }}</td>
+          <td>{{ expense.date }}</td>
+          <td>
+            {% if expense.notes %}
+              <span style="color:var(--slate-muted); font-size:0.9rem;">{{ expense.notes }}</span>
+            {% else %}
+              <span style="color:#cbd5e1; font-style:italic;">None</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex; justify-content:center; gap:0.5rem;">
+              <a href="{{ url_for('edit_expense', id=expense.id) }}" class="btn btn-secondary btn-sm" title="Edit Expense">
+                ✏️ Edit
+              </a>
+              <form 
+                action="{{ url_for('delete_expense', id=expense.id) }}" 
+                method="POST" 
+                style="display:inline;" 
+                onsubmit="return confirmDelete(event, '{{ expense.description|escape }}');"
+              >
+                <button type="submit" class="btn btn-danger btn-sm" title="Delete Expense">
+                  🗑️ Delete
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">🔎</div>
+    <h3>No matching expenses found</h3>
+    <p>Try adjusting your search query or filters, or add a new expense.</p>
+    <br>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-sm">+ Add New Expense</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

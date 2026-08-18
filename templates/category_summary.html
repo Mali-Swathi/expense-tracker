@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Category Summary - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Category-wise Spending Summary</h1>
+    <p class="page-subtitle">Detailed breakdown of total expenses grouped by category</p>
+  </div>
+  <div>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">
+      + Add New Expense
+    </a>
+  </div>
+</div>
+
+<div class="chart-grid">
+  <!-- Table Section -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Category Spending Breakdown</h2>
+      <div style="font-weight: 700; color: var(--primary);">
+        Total: ₹{{ "%.2f"|format(overall_total) }}
+      </div>
+    </div>
+
+    {% if summary_data %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>No. of Expenses</th>
+            <th>Total Amount</th>
+            <th>% of Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in summary_data %}
+          <tr>
+            <td>
+              <span class="badge badge-{{ item.category|lower }}">
+                {{ item.category }}
+              </span>
+            </td>
+            <td><strong>{{ item.count }}</strong></td>
+            <td class="amount-text">₹{{ "%.2f"|format(item.total) }}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="flex:1; background-color:var(--border-color); height:8px; border-radius:4px; overflow:hidden;">
+                  <div style="width: {{ item.percentage }}%; background-color: var(--primary); height: 100%;"></div>
+                </div>
+                <span style="font-size:0.85rem; font-weight:600; min-width:40px;">{{ item.percentage }}%</span>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">📊</div>
+      <h3>No expenses logged yet</h3>
+      <p>Add expenses to see category-wise calculation breakdown.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Chart Visualization Section -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Category Share Chart</h2>
+    </div>
+    <div class="chart-container">
+      {% if summary_data %}
+      <canvas id="categoryChart"></canvas>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📉</div>
+        <p>Chart will be rendered here automatically once data is available.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if summary_data %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const labels = {{ chart_labels | tojson }};
+    const values = {{ chart_values | tojson }};
+    renderCategoryChart(labels, values);
+  });
+</script>
+{% endif %}
+{% endblock %}
